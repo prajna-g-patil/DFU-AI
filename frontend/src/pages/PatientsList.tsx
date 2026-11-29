@@ -146,10 +146,10 @@ export const PatientsList: React.FC<PatientsListProps> = ({
       </div>
 
       {/* Search & Filter Controls */}
-      <div className="bg-white p-4 rounded-lg border border-[#E2D9CF] shadow-sm flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div className="bg-white p-3 sm:p-4 rounded-lg border border-[#E2D9CF] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         
         {/* Search */}
-        <form onSubmit={handleSearchSubmit} className="flex-1 min-w-[260px] max-w-md relative">
+        <form onSubmit={handleSearchSubmit} className="w-full sm:flex-1 sm:max-w-md relative">
           <Search className="w-4 h-4 text-[#8E8B88] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -161,7 +161,7 @@ export const PatientsList: React.FC<PatientsListProps> = ({
         </form>
 
         {/* Filter Dropdowns */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
           
           <div className="flex items-center space-x-2">
             <span className="font-semibold text-[#6A6E73]">Status:</span>

@@ -323,15 +323,15 @@ export const ChatbotView: React.FC = () => {
         </div>
 
         {/* Right: Quick Patient Switcher Dropdown */}
-        <div className="flex items-center space-x-2">
-          <span className="text-xs font-semibold text-[#6A6E73] whitespace-nowrap">Active Patient:</span>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 w-full sm:w-auto">
+          <span className="text-[11px] sm:text-xs font-semibold text-[#6A6E73] shrink-0">Active Patient:</span>
           <select
             value={selectedPatient.id}
             onChange={(e) => {
               const p = INDIAN_PATIENTS.find(pt => pt.id === Number(e.target.value));
               if (p) handleSelectPatient(p);
             }}
-            className="bg-[#FAF7F4] border border-[#E2D9CF] text-xs font-bold text-[#1C1E20] rounded-md px-3 py-2 focus:outline-none focus:border-[#F7B955] transition-colors cursor-pointer"
+            className="bg-[#FAF7F4] border border-[#E2D9CF] text-xs font-bold text-[#1C1E20] rounded-md px-3 py-2 focus:outline-none focus:border-[#F7B955] transition-colors cursor-pointer w-full sm:w-auto max-w-full"
           >
             {INDIAN_PATIENTS.map((p) => (
               <option key={p.id} value={p.id}>

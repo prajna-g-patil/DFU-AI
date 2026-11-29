@@ -74,23 +74,23 @@ files.download(model_filename)
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-5 rounded-lg border border-[#E2D9CF] shadow-xs">
         <div>
-          <div className="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-full bg-[#FDF1DC] text-[#1C1E20] border border-[#E2D9CF] text-[11px] font-bold uppercase tracking-wider mb-1">
+          <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-md bg-[#FDF1DC] text-[#1C1E20] border border-[#E2D9CF] text-[10px] font-bold uppercase tracking-wider mb-1">
             <Cpu className="w-3.5 h-3.5 text-[#1C1E20]" />
             <span>AI Architecture & Multi-Model Benchmarking</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-[#202938] tracking-tight">
-            AI Model Training & Multi-Model Comparative Evaluation
+          <h1 className="text-base sm:text-2xl font-extrabold font-display text-[#202938] tracking-tight leading-snug">
+            AI Model Training & Multi-Model Evaluation
           </h1>
-          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+          <p className="text-[11px] sm:text-xs text-[#64748B] mt-0.5">
             Empirical comparative analysis across 5 deep learning architectures for Diabetic Foot Ulcer (Wagner Grade 1–4) staging.
           </p>
         </div>
 
         <div className="flex items-center space-x-2">
-          <span className="px-3 py-1.5 rounded-md bg-[#F0FDF4] text-[#13866A] border border-[#BBF7D0] text-xs font-bold flex items-center gap-1.5 shadow-subtle">
-            <Award className="w-4 h-4 text-[#13866A]" />
+          <span className="px-2.5 py-1 rounded-md bg-[#F0FDF4] text-[#13866A] border border-[#BBF7D0] text-[11px] font-bold flex items-center gap-1.5 shadow-xs w-fit">
+            <Award className="w-3.5 h-3.5 text-[#13866A]" />
             Bedside Pareto Optimal: MobileNetV2
           </span>
         </div>
@@ -226,9 +226,9 @@ files.download(model_filename)
             <div className="text-[10px] font-bold text-[#64748B] uppercase">Epochs</div>
             <div className="text-sm font-bold text-[#202938] mt-0.5">25 Epochs</div>
           </div>
-          <div className="p-3 rounded-md bg-[#F7F8FA] border border-[#E5E7EB]">
+          <div className="p-2.5 sm:p-3 rounded-md bg-[#F7F8FA] border border-[#E5E7EB] min-w-0">
             <div className="text-[10px] font-bold text-[#64748B] uppercase">LR Schedule</div>
-            <div className="text-sm font-bold text-[#202938] mt-0.5">ReduceLROnPlateau</div>
+            <div className="text-xs sm:text-sm font-bold text-[#202938] mt-0.5 break-all">ReduceLROnPlateau</div>
           </div>
           <div className="p-3 rounded-md bg-[#F7F8FA] border border-[#E5E7EB]">
             <div className="text-[10px] font-bold text-[#64748B] uppercase">Early Stopping</div>

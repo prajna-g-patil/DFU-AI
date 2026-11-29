@@ -41,9 +41,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside 
-      className={`${
+      className={`hidden md:flex ${
         isCollapsed ? 'w-20 px-2' : 'w-64 px-4'
-      } shrink-0 flex flex-col justify-between py-5 bg-[#F6F0EA] border-r border-[#E2D9CF] min-h-screen select-none transition-all duration-200 z-30`}
+      } shrink-0 flex-col justify-between py-5 bg-[#F6F0EA] border-r border-[#E2D9CF] min-h-screen select-none transition-all duration-200 z-30`}
     >
       
       {/* Top Brand Header */}

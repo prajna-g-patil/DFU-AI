@@ -264,17 +264,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenNewPatie
           <div className="bg-white rounded-lg p-5 shadow-sm space-y-4 border border-[#E2D9CF]">
             
             {/* Header: Title + Week/Month/Year Switcher */}
-            <div className="flex items-center justify-between">
-              <h2 className="text-base sm:text-lg font-bold text-[#1C1E20] font-display">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <h2 className="text-sm sm:text-lg font-bold text-[#1C1E20] font-display">
                 Clinical Overview Statistics
               </h2>
 
-              <div className="bg-sand-100 rounded-md p-0.5 flex items-center border border-[#E2D9CF]">
+              <div className="bg-sand-100 rounded-md p-0.5 flex items-center border border-[#E2D9CF] w-fit">
                 {(['week', 'month', 'year'] as const).map((range) => (
                   <button
                     key={range}
                     onClick={() => setStatTimeRange(range)}
-                    className={`px-3 py-1 text-xs font-semibold rounded-sm capitalize transition-all ${
+                    className={`px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold rounded-sm capitalize transition-all ${
                       statTimeRange === range
                         ? 'bg-[#1C1E20] text-white'
                         : 'text-[#6A6E73] hover:text-[#1C1E20]'
@@ -287,82 +287,86 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenNewPatie
             </div>
 
             {/* 4 KPI Cards Grid (rounded-md, realistic enterprise geometry) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
               
               {/* Card 1: Golden Amber Highlighted Card */}
               <div 
                 onClick={() => onNavigate('assessments')}
-                className="bg-[#F7B955] rounded-md p-4 flex flex-col justify-between shadow-sm border border-[#EAA73B] hover:shadow transition-all cursor-pointer"
+                className="bg-[#F7B955] rounded-md p-3 sm:p-4 flex flex-col justify-between shadow-xs border border-[#EAA73B] hover:shadow transition-all cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl sm:text-3xl font-extrabold text-[#1C1E20] font-display">
-                    {data.high_risk_cases || 8}
+                  <span className="text-xl sm:text-3xl font-extrabold text-[#1C1E20] font-display">
+                    {data.high_risk_cases || 2}
                   </span>
-                  <span className="bg-white/90 text-[#1C1E20] text-[10px] font-bold px-1.5 py-0.5 rounded shadow-xs">
+                  <span className="bg-white/90 text-[#1C1E20] text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded shadow-xs">
                     +2
                   </span>
                 </div>
-                <div className="mt-3">
-                  <span className="text-xs font-bold text-[#1C1E20] block">
-                    High-Risk Cases (G3/G4)
+                <div className="mt-2 sm:mt-3">
+                  <span className="text-[11px] sm:text-xs font-bold text-[#1C1E20] block leading-tight">
+                    High-Risk Cases
                   </span>
+                  <span className="text-[9px] sm:text-[10px] text-[#1C1E20]/80">Wagner Grade 3/4</span>
                 </div>
               </div>
 
               {/* Card 2: White Card Total Patients */}
               <div 
                 onClick={() => onNavigate('patients')}
-                className="bg-white rounded-md p-4 border border-[#E2D9CF] flex flex-col justify-between shadow-xs hover:border-[#F7B955] transition-all cursor-pointer"
+                className="bg-white rounded-md p-3 sm:p-4 border border-[#E2D9CF] flex flex-col justify-between shadow-xs hover:border-[#F7B955] transition-all cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl sm:text-3xl font-extrabold text-[#1C1E20] font-display">
-                    {data.total_patients || 42}
+                  <span className="text-xl sm:text-3xl font-extrabold text-[#1C1E20] font-display">
+                    {data.total_patients || 13}
                   </span>
-                  <span className="bg-sand-50 text-[#1C1E20] text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#E2D9CF]">
+                  <span className="bg-sand-50 text-[#1C1E20] text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#E2D9CF]">
                     ↑ 5
                   </span>
                 </div>
-                <div className="mt-3">
-                  <span className="text-xs font-semibold text-[#6A6E73] block">
-                    Total Indian Patients
+                <div className="mt-2 sm:mt-3">
+                  <span className="text-[11px] sm:text-xs font-semibold text-[#6A6E73] block leading-tight">
+                    Total Patients
                   </span>
+                  <span className="text-[9px] sm:text-[10px] text-[#6A6E73]">Indian Cohort</span>
                 </div>
               </div>
 
               {/* Card 3: White Card Time to appt. / Latency */}
-              <div className="bg-white rounded-md p-4 border border-[#E2D9CF] flex flex-col justify-between shadow-xs">
+              <div className="bg-white rounded-md p-3 sm:p-4 border border-[#E2D9CF] flex flex-col justify-between shadow-xs">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-baseline space-x-1">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#1C1E20] font-display">
+                  <div className="flex items-baseline space-x-0.5 sm:space-x-1">
+                    <span className="text-xl sm:text-3xl font-extrabold text-[#1C1E20] font-display">
                       14.2
                     </span>
-                    <span className="text-xs font-bold text-[#8E8B88]">ms</span>
+                    <span className="text-[10px] sm:text-xs font-bold text-[#8E8B88]">ms</span>
                   </div>
-                  <span className="bg-sand-50 text-[#1C1E20] text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#E2D9CF]">
-                    MobileNet
+                  <span className="bg-sand-50 text-[#1C1E20] text-[9px] sm:text-[10px] font-bold px-1 sm:px-1.5 py-0.5 rounded border border-[#E2D9CF] shrink-0">
+                    AI Speed
                   </span>
                 </div>
-                <div className="mt-3">
-                  <span className="text-xs font-semibold text-[#6A6E73] block">
+                <div className="mt-2 sm:mt-3">
+                  <span className="text-[11px] sm:text-xs font-semibold text-[#6A6E73] block leading-tight">
                     Inference Latency
                   </span>
+                  <span className="text-[9px] sm:text-[10px] text-[#6A6E73]">Bedside Model</span>
                 </div>
               </div>
 
               {/* Card 4: White Card PSS / Healing Rate */}
-              <div className="bg-white rounded-md p-4 border border-[#E2D9CF] flex flex-col justify-between shadow-xs">
+              <div className="bg-white rounded-md p-3 sm:p-4 border border-[#E2D9CF] flex flex-col justify-between shadow-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl sm:text-3xl font-extrabold text-[#1C1E20] font-display">
+                  <span className="text-xl sm:text-3xl font-extrabold text-[#1C1E20] font-display">
                     93.2%
                   </span>
-                  <span className="bg-sand-50 text-[#1C1E20] text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#E2D9CF]">
+                  <span className="bg-emerald-50 text-emerald-800 text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded border border-emerald-200">
                     ↑ 1.4%
                   </span>
                 </div>
-                <div className="mt-3">
-                  <span className="text-xs font-semibold text-[#6A6E73] block">
+                <div className="mt-2 sm:mt-3">
+                  <span className="text-[11px] sm:text-xs font-semibold text-[#6A6E73] block leading-tight">
                     Clinical Accuracy
                   </span>
+                  <span className="text-[9px] sm:text-[10px] text-[#6A6E73]">Top-1 Staging</span>
                 </div>
               </div>
 

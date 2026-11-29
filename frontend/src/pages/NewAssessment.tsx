@@ -260,16 +260,16 @@ export const NewAssessment: React.FC<NewAssessmentProps> = ({
 
           {/* 3. Clinical Ulcer Image Upload (AI DETECTS GRADE DIRECTLY FROM THIS IMAGE) */}
           <div className="bg-white rounded-lg p-5 border border-[#E2D9CF] shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-[#1C1E20] uppercase tracking-wider">
                   2. Clinical Ulcer Photograph
                 </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#FDF1DC] text-[#1C1E20] border border-[#F7B955]/40">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FDF1DC] text-[#1C1E20] border border-[#F7B955]/40 inline-flex items-center">
                   AI Input
                 </span>
               </div>
-              <span className="text-[11px] text-[#6A6E73]">Autonomous Deep Learning Input</span>
+              <span className="text-[11px] text-[#6A6E73] font-medium">Autonomous Deep Learning Vision Input</span>
             </div>
 
             {/* Informational Guidance */}
