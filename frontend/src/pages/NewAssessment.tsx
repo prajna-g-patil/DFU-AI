@@ -261,15 +261,15 @@ export const NewAssessment: React.FC<NewAssessmentProps> = ({
           {/* 3. Clinical Ulcer Image Upload (AI DETECTS GRADE DIRECTLY FROM THIS IMAGE) */}
           <div className="bg-white rounded-lg p-5 border border-[#E2D9CF] shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-[#1C1E20] uppercase tracking-wider">
                   2. Clinical Ulcer Photograph
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FDF1DC] text-[#1C1E20] border border-[#F7B955]/40 inline-flex items-center">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FDF1DC] text-[#1C1E20] border border-[#F7B955]/40 inline-flex items-center shrink-0">
                   AI Input
                 </span>
               </div>
-              <span className="text-[11px] text-[#6A6E73] font-medium">Autonomous Deep Learning Vision Input</span>
+              <span className="text-[11px] text-[#6A6E73] font-medium block">Autonomous Deep Learning Vision Input</span>
             </div>
 
             {/* Informational Guidance */}
@@ -318,9 +318,14 @@ export const NewAssessment: React.FC<NewAssessmentProps> = ({
 
             {/* Reference Benchmark Case Images (Objectively labeled without disclosing grade) */}
             <div className="space-y-2 pt-2 border-t border-[#E2D9CF]">
-              <div className="text-[11px] font-semibold text-[#6A6E73] flex items-center justify-between">
-                <span>Or Test with a Clinical Case Photograph:</span>
-                <span className="text-[10px] text-[#8E8B88]">Cohort Benchmarks</span>
+              <div className="space-y-1">
+                <div className="text-[11px] font-semibold text-[#6A6E73] flex items-center justify-between">
+                  <span>Or Test with a Clinical Case Photograph:</span>
+                  <span className="text-[10px] font-bold text-[#F7B955] bg-[#1C1E20] px-2 py-0.5 rounded">Single Case Selector</span>
+                </div>
+                <p className="text-[10px] text-[#8E8B88]">
+                  Select 1 clinical case photograph to run AI analysis (one ulcer image evaluated per assessment session).
+                </p>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -483,7 +488,7 @@ export const NewAssessment: React.FC<NewAssessmentProps> = ({
                 <div className="text-right">
                   <span className="text-[10px] text-[#6A6E73] block">Diagnostic Confidence</span>
                   <span className="text-base font-extrabold text-[#1C1E20]">
-                    {Math.round(assessmentResult.ai_confidence_score * 100)}%
+                    {Math.round(assessmentResult.ai_confidence_score > 1 ? assessmentResult.ai_confidence_score : assessmentResult.ai_confidence_score * 100)}%
                   </span>
                 </div>
               </div>

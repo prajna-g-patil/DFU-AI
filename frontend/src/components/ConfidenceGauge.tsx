@@ -14,7 +14,8 @@ export const ConfidenceGauge: React.FC<ConfidenceGaugeProps> = ({
   probabilities,
   riskSeverity,
 }) => {
-  const percentage = Math.round(confidenceScore * 1000) / 10;
+  const normalizedScore = confidenceScore > 1 ? confidenceScore : confidenceScore * 100;
+  const percentage = Math.round(normalizedScore * 10) / 10;
 
   const getGradeInfo = (g: number) => {
     switch (g) {

@@ -130,7 +130,7 @@ export const DoctorVerificationModal: React.FC<DoctorVerificationModalProps> = (
                 <div className="text-base font-extrabold text-[#202938] flex items-center gap-2 mt-0.5">
                   <span>Wagner Grade {assessment.ai_predicted_grade}</span>
                   <span className="text-xs text-[#1C1E20] font-bold">
-                    ({Math.round(assessment.ai_confidence_score * 100)}% Confidence)
+                    ({Math.round(assessment.ai_confidence_score > 1 ? assessment.ai_confidence_score : assessment.ai_confidence_score * 100)}% Confidence)
                   </span>
                 </div>
               </div>

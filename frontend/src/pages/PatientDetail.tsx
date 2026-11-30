@@ -317,7 +317,7 @@ export const PatientDetail: React.FC<PatientDetailProps> = ({
                     </div>
 
                     <p className="text-[11px] text-[#64748B] mt-0.5">
-                      {new Date(a.created_at).toLocaleDateString()} • {a.affected_foot} Foot • Area: {a.wound_area_cm2} cm² • Confidence: {Math.round(a.ai_confidence_score * 100)}%
+                      {new Date(a.created_at).toLocaleDateString()} • {a.affected_foot} Foot • Area: {a.wound_area_cm2} cm² • Confidence: {Math.round(a.ai_confidence_score > 1 ? a.ai_confidence_score : a.ai_confidence_score * 100)}%
                     </p>
                   </div>
                 </div>

@@ -79,9 +79,9 @@ export const AssessmentsList: React.FC<AssessmentsListProps> = ({
       {/* Filter Bar */}
       <div className="bg-white p-3 sm:p-4 rounded-lg border border-[#E2D9CF] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 w-full sm:w-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 w-full sm:w-auto">
           
-          <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 w-full sm:w-auto">
             <div className="flex items-center gap-1.5 shrink-0">
               <Filter className="w-3.5 h-3.5 text-[#6A6E73]" />
               <span className="font-semibold text-[#6A6E73]">Wagner Grade:</span>
@@ -89,7 +89,7 @@ export const AssessmentsList: React.FC<AssessmentsListProps> = ({
             <select
               value={gradeFilter}
               onChange={(e) => setGradeFilter(e.target.value)}
-              className="bg-[#FAF7F4] border border-[#E2D9CF] rounded-md px-2.5 py-1.5 font-bold text-[#1C1E20] focus:outline-none focus:border-[#F7B955] w-44 sm:w-auto text-xs"
+              className="bg-[#FAF7F4] border border-[#E2D9CF] rounded-md px-2.5 py-1.5 font-bold text-[#1C1E20] focus:outline-none focus:border-[#F7B955] w-full sm:w-auto text-xs"
             >
               <option value="all">All Grades (1–4)</option>
               <option value="1">Grade 1: Superficial</option>
@@ -99,12 +99,12 @@ export const AssessmentsList: React.FC<AssessmentsListProps> = ({
             </select>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 w-full sm:w-auto">
             <span className="font-semibold text-[#6A6E73] shrink-0">Doctor Verification:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-[#FAF7F4] border border-[#E2D9CF] rounded-md px-2.5 py-1.5 font-bold text-[#1C1E20] focus:outline-none focus:border-[#F7B955] w-44 sm:w-auto text-xs"
+              className="bg-[#FAF7F4] border border-[#E2D9CF] rounded-md px-2.5 py-1.5 font-bold text-[#1C1E20] focus:outline-none focus:border-[#F7B955] w-full sm:w-auto text-xs"
             >
               <option value="all">All Statuses</option>
               <option value="pending_review">Pending Review</option>
@@ -200,7 +200,7 @@ export const AssessmentsList: React.FC<AssessmentsListProps> = ({
 
                     {/* Confidence */}
                     <td className="py-3 px-4 font-bold text-[#1C1E20]">
-                      {Math.round(a.ai_confidence_score * 100)}%
+                      {Math.round(a.ai_confidence_score > 1 ? a.ai_confidence_score : a.ai_confidence_score * 100)}%
                     </td>
 
                     {/* Doctor Status */}

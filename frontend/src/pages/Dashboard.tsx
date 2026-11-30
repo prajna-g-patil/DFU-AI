@@ -80,16 +80,36 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenNewPatie
     );
   }
 
-  // 7-day trajectory chart data
-  const chartData = [
-    { day: 'Mon', male: 2.1, female: 1.2 },
-    { day: 'Tue', male: 4.8, female: 2.5 },
-    { day: 'Wed', male: 3.2, female: 2.0 },
-    { day: 'Thu', male: 5.6, female: 4.2 },
-    { day: 'Fri', male: 4.0, female: 3.1 },
-    { day: 'Sat', male: 4.8, female: 2.8 },
-    { day: 'Sun', male: 3.5, female: 1.8 },
-  ];
+  // Multi-range patient intake trajectory datasets
+  const intakeDatasets = {
+    today: [
+      { day: '09:00', male: 1.0, female: 0.5 },
+      { day: '11:00', male: 2.4, female: 1.2 },
+      { day: '13:00', male: 3.8, female: 2.0 },
+      { day: '15:00', male: 5.1, female: 3.2 },
+      { day: '17:00', male: 3.6, female: 2.4 },
+      { day: '19:00', male: 1.8, female: 1.0 },
+    ],
+    week: [
+      { day: 'Mon', male: 2.1, female: 1.2 },
+      { day: 'Tue', male: 4.8, female: 2.5 },
+      { day: 'Wed', male: 3.2, female: 2.0 },
+      { day: 'Thu', male: 5.6, female: 4.2 },
+      { day: 'Fri', male: 4.0, female: 3.1 },
+      { day: 'Sat', male: 4.8, female: 2.8 },
+      { day: 'Sun', male: 3.5, female: 1.8 },
+    ],
+    month: [
+      { day: 'Week 1', male: 14.2, female: 8.5 },
+      { day: 'Week 2', male: 19.8, female: 12.4 },
+      { day: 'Week 3', male: 16.5, female: 10.9 },
+      { day: 'Week 4', male: 22.1, female: 15.3 },
+    ],
+  };
+
+  const activeChartData = intakeDatasets[newPatientTimeRange] || intakeDatasets.week;
+  const intakeBadgeText = newPatientTimeRange === 'today' ? '3 Today' : newPatientTimeRange === 'month' ? '72 Month' : '18 Week';
+  const intakeTitle = newPatientTimeRange === 'today' ? 'Daily Patient Intake Volume' : newPatientTimeRange === 'month' ? 'Monthly Patient Intake Volume' : 'Weekly Patient Intake Volume';
 
   // Verified Indian Patient Directory Roster
   const indianPatientsList = [
@@ -332,15 +352,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenNewPatie
               </div>
 
               {/* Card 3: White Card Time to appt. / Latency */}
-              <div className="bg-white rounded-md p-3 sm:p-4 border border-[#E2D9CF] flex flex-col justify-between shadow-xs">
-                <div className="flex items-center justify-between">
+              <div className="bg-white rounded-md p-3 sm:p-4 border border-[#E2D9CF] flex flex-col justify-between shadow-xs overflow-hidden">
+                <div className="flex items-center justify-between gap-1">
                   <div className="flex items-baseline space-x-0.5 sm:space-x-1">
-                    <span className="text-xl sm:text-3xl font-extrabold text-[#1C1E20] font-display">
+                    <span className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#1C1E20] font-display">
                       14.2
                     </span>
                     <span className="text-[10px] sm:text-xs font-bold text-[#8E8B88]">ms</span>
                   </div>
-                  <span className="bg-sand-50 text-[#1C1E20] text-[9px] sm:text-[10px] font-bold px-1 sm:px-1.5 py-0.5 rounded border border-[#E2D9CF] shrink-0">
+                  <span className="bg-[#FAF7F4] text-[#1C1E20] text-[9px] font-bold px-1.5 py-0.5 rounded border border-[#E2D9CF] shrink-0 whitespace-nowrap">
                     AI Speed
                   </span>
                 </div>
@@ -491,10 +511,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenNewPatie
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <h3 className="text-sm font-bold text-[#1C1E20] font-display">
-                    Weekly Patient Intake Volume
+                    {intakeTitle}
                   </h3>
                   <span className="px-2 py-0.5 rounded bg-sand-100 border border-[#E2D9CF] text-[10px] font-bold text-[#1C1E20]">
-                    3 New
+                    {intakeBadgeText}
                   </span>
                 </div>
 
@@ -518,7 +538,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenNewPatie
               {/* Smooth Dual-Line Area Chart */}
               <div className="h-44 w-full pt-1">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+                  <AreaChart data={activeChartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
                     <defs>
                       <linearGradient id="amberGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#F7B955" stopOpacity={0.35}/>

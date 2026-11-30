@@ -300,38 +300,38 @@ export const ChatbotView: React.FC = () => {
     <div className="max-w-[1520px] mx-auto space-y-5">
       
       {/* Top Banner: Patient Selector & Clinical Header */}
-      <div className="bg-white rounded-lg border border-[#E2D9CF] p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg border border-[#E2D9CF] p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 overflow-hidden">
         
         {/* Left: Patient Badge & Active Doctor */}
-        <div className="flex items-center space-x-3.5">
+        <div className="flex items-center space-x-3.5 min-w-0">
           <div className="w-10 h-10 rounded-lg bg-[#1C1E20] text-white flex items-center justify-center shrink-0 border border-[#2D3135]">
             <Bot className="w-5 h-5 text-[#F7B955]" />
           </div>
-          <div>
-            <div className="flex items-center space-x-2">
+          <div className="min-w-0">
+            <div className="flex items-center space-x-2 flex-wrap gap-y-1">
               <h1 className="text-base sm:text-lg font-bold text-[#1C1E20]">
                 Diabetic Patient Clinical Chatbot
               </h1>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FDF1DC] text-[#1C1E20] border border-[#F7B955]/40">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FDF1DC] text-[#1C1E20] border border-[#F7B955]/40 shrink-0">
                 AIIDC Live Record
               </span>
             </div>
-            <p className="text-xs text-[#6A6E73]">
+            <p className="text-xs text-[#6A6E73] truncate">
               Real-time clinical intelligence grounded in the patient's verified electronic medical record.
             </p>
           </div>
         </div>
 
         {/* Right: Quick Patient Switcher Dropdown */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 w-full sm:w-auto">
-          <span className="text-[11px] sm:text-xs font-semibold text-[#6A6E73] shrink-0">Active Patient:</span>
+        <div className="w-full sm:w-72 md:w-80 flex flex-col gap-1 min-w-0 shrink-0">
+          <span className="text-[11px] font-semibold text-[#6A6E73]">Active Patient (Switch Record):</span>
           <select
             value={selectedPatient.id}
             onChange={(e) => {
               const p = INDIAN_PATIENTS.find(pt => pt.id === Number(e.target.value));
               if (p) handleSelectPatient(p);
             }}
-            className="bg-[#FAF7F4] border border-[#E2D9CF] text-xs font-bold text-[#1C1E20] rounded-md px-3 py-2 focus:outline-none focus:border-[#F7B955] transition-colors cursor-pointer w-full sm:w-auto max-w-full"
+            className="bg-[#FAF7F4] border border-[#E2D9CF] text-xs font-bold text-[#1C1E20] rounded-md px-3 py-2 focus:outline-none focus:border-[#F7B955] transition-colors cursor-pointer w-full truncate shadow-xs"
           >
             {INDIAN_PATIENTS.map((p) => (
               <option key={p.id} value={p.id}>
