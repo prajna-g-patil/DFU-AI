@@ -9,6 +9,7 @@ import {
   TreatmentPlan 
 } from '../types';
 import { MOCK_DOCTORS, MOCK_PATIENTS, MOCK_ASSESSMENTS, MOCK_ANALYTICS, MOCK_MODEL_INFO } from './mockData';
+import { analyzeUploadedImage, analyzeSampleKey, ClientVisionAnalysis } from './visionEngine';
 
 const API_BASE = ((import.meta as any).env?.VITE_API_BASE_URL as string) || '/api';
 
@@ -39,7 +40,21 @@ function getLocalAssessments(): Assessment[] {
 }
 
 function saveLocalAssessments(assts: Assessment[]) {
-  localStorage.setItem('dfu_demo_assessments', JSON.stringify(assts));
+  try {
+    localStorage.setItem('dfu_demo_assessments', JSON.stringify(assts));
+  } catch {
+    // If localStorage quota exceeded by multiple large photos, trim older uploaded images while keeping records
+    const compacted = assts.slice(0, 15).map((item, idx) =>
+      idx > 2 && item.original_image_url?.startsWith('data:')
+        ? { ...item, original_image_url: `/static/samples/sample_grade${Math.max(1, item.ai_predicted_grade)}.jpg`, gradcam_image_url: undefined }
+        : item
+    );
+    try {
+      localStorage.setItem('dfu_demo_assessments', JSON.stringify(compacted));
+    } catch {
+      /* ignore storage errors */
+    }
+  }
 }
 
 export const api = {
@@ -332,38 +347,32 @@ export const api = {
         headers: getAuthHeader(),
         body: formData
       });
-      if (res.ok) return await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        return await res.json();
+      }
     } catch {
-      // Fallback
+      // Fallback to local vision engine
     }
 
-    // Determine predicted grade from clinical indicators
-    const depth = parseFloat(formData.get('ulcer_depth_mm')?.toString() || '3');
-    const diam = parseFloat(formData.get('ulcer_diameter_mm')?.toString() || '15');
     const patientId = parseInt(formData.get('patient_id')?.toString() || '1');
     const patient = getLocalPatients().find(p => p.id === patientId) || MOCK_PATIENTS[0];
+    const imageEntry = formData.get('image');
+    const sampleKey = formData.get('sample_key')?.toString();
 
-    let grade = 2;
-    let confidence = 93.4;
-    let risk = "Moderate to High";
-    let rationale = "Deep convolutional attention on ulcer perimeter indicates subcutaneous extension with healthy granulation bed.";
-
-    if (depth >= 7 || diam >= 30) {
-      grade = 4;
-      confidence = 96.1;
-      risk = "Critical / Emergency";
-      rationale = "Convolutional filters identified extensive gangrenous necrosis and critical microvascular ischemia.";
-    } else if (depth >= 5) {
-      grade = 3;
-      confidence = 92.8;
-      risk = "High / Severe";
-      rationale = "Saliency heatmap detects bone-margin cortical involvement consistent with osteitis.";
-    } else if (depth <= 1.5 && diam <= 12) {
-      grade = 1;
-      confidence = 96.8;
-      risk = "Low to Moderate";
-      rationale = "Superficial epidermal breakdown with no deep fascia extension and active marginal epithelialization.";
+    let visionResult: ClientVisionAnalysis;
+    if (imageEntry instanceof File && imageEntry.size > 0) {
+      visionResult = await analyzeUploadedImage(imageEntry);
+    } else if (sampleKey) {
+      visionResult = analyzeSampleKey(sampleKey);
+    } else {
+      visionResult = analyzeSampleKey('sample_grade1');
     }
+
+    const grade = visionResult.predictedGrade;
+    const diam = grade === 0 ? 0 : parseFloat(formData.get('ulcer_diameter_mm')?.toString() || '15');
+    const depth = grade === 0 ? 0 : parseFloat(formData.get('ulcer_depth_mm')?.toString() || '2.8');
+    const area = grade === 0 ? 0 : parseFloat(formData.get('wound_area_cm2')?.toString() || '3.5');
 
     const newAssessment: Assessment = {
       id: Date.now(),
@@ -372,36 +381,27 @@ export const api = {
       patient_mrn: patient.mrn,
       doctor_id: 1,
       doctor_name: "Dr. Rajesh Sharma, MS, MCh, FACS",
-      original_image_url: `/static/samples/sample_grade${grade}.jpg`,
-      gradcam_image_url: `/static/gradcam/seed_assessment_p1_wagner2_gradcam.jpg`,
+      original_image_url: visionResult.originalImageDataUrl,
+      gradcam_image_url: visionResult.gradcamImageDataUrl,
       lesion_location: formData.get('lesion_location')?.toString() || "Plantar - 1st Metatarsal Head",
       affected_foot: formData.get('affected_foot')?.toString() || "Right Foot",
       ulcer_diameter_mm: diam,
       ulcer_depth_mm: depth,
-      wound_area_cm2: parseFloat(formData.get('wound_area_cm2')?.toString() || '3.5'),
-      exudate_level: formData.get('exudate_level')?.toString() || "Mild",
-      wound_odor: false,
-      perilesional_erythema: grade >= 3,
-      pain_score: grade >= 3 ? 6 : 2,
-      granulation_percentage: grade === 1 ? 85 : 55,
-      slough_percentage: grade >= 3 ? 35 : 20,
-      necrotic_percentage: grade === 4 ? 60 : 0,
+      wound_area_cm2: area,
+      exudate_level: grade === 0 ? "None" : (formData.get('exudate_level')?.toString() || "Mild"),
+      wound_odor: grade === 0 ? false : formData.get('wound_odor') === 'true',
+      perilesional_erythema: visionResult.hasErythema,
+      pain_score: grade >= 3 ? 6 : grade === 0 ? 0 : 2,
+      granulation_percentage: visionResult.estimatedGranulation,
+      slough_percentage: visionResult.estimatedSlough,
+      necrotic_percentage: visionResult.estimatedNecrotic,
       peripheral_pulses_palpable: grade !== 4,
       ai_predicted_grade: grade,
-      ai_confidence_score: confidence,
-      ai_probabilities: {
-        "Wagner 1": grade === 1 ? 0.95 : 0.02,
-        "Wagner 2": grade === 2 ? 0.93 : 0.04,
-        "Wagner 3": grade === 3 ? 0.91 : 0.03,
-        "Wagner 4": grade === 4 ? 0.96 : 0.01
-      },
-      risk_severity: risk,
-      ai_rationale: rationale,
-      clinical_recommendations: [
-        "Rigid total-contact offloading footwear protocol (IWGDF 2023 concordance).",
-        "Targeted wound cleansing and collagen moisture-balance dressing.",
-        "Fortnightly digital planimetry and serial healing velocity monitoring."
-      ],
+      ai_confidence_score: visionResult.confidenceScore,
+      ai_probabilities: visionResult.probabilities,
+      risk_severity: visionResult.riskSeverity,
+      ai_rationale: visionResult.aiRationale,
+      clinical_recommendations: visionResult.recommendations,
       verification_status: "pending_review",
       created_at: new Date().toISOString()
     };
@@ -415,13 +415,14 @@ export const api = {
     try {
       const query = new URLSearchParams();
       if (params?.patient_id) query.append('patient_id', params.patient_id.toString());
-      if (params?.grade) query.append('grade', params.grade.toString());
+      if (params?.grade !== undefined) query.append('grade', params.grade.toString());
       if (params?.status) query.append('status', params.status);
 
       const res = await fetch(`${API_BASE}/assessments?${query.toString()}`, {
         headers: getAuthHeader()
       });
-      if (res.ok) return await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) return await res.json();
     } catch {
       // Fallback
     }
@@ -430,7 +431,7 @@ export const api = {
     if (params?.patient_id) {
       list = list.filter(a => a.patient_id === Number(params.patient_id));
     }
-    if (params?.grade) {
+    if (params?.grade !== undefined) {
       list = list.filter(a => a.ai_predicted_grade === Number(params.grade));
     }
     if (params?.status && params.status !== 'All') {

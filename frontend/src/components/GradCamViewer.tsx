@@ -250,7 +250,7 @@ export const GradCamViewer: React.FC<GradCamViewerProps> = ({
               <span>AI Feature Attribution & Grad-CAM Diagnostic Rationale</span>
             </div>
             <span className="text-[11px] font-semibold text-[#1C1E20]">
-              Wagner Grade {predictedGrade} Focus
+              {predictedGrade === 0 ? 'Wagner Grade 0 (Intact Skin)' : `Wagner Grade ${predictedGrade} Focus`}
             </span>
           </div>
 

@@ -465,19 +465,22 @@ export const NewAssessment: React.FC<NewAssessmentProps> = ({
             <div className="space-y-4">
               
               {/* Automated Classification Announcement Badge */}
-              <div className="bg-white rounded-lg p-4 border border-[#E2D9CF] shadow-sm flex items-center justify-between">
+              <div className="bg-white rounded-lg p-4 border border-[#E2D9CF] shadow-sm flex items-center justify-between gap-3 flex-wrap">
                 <div className="space-y-0.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#6A6E73]">
                     AI Detection Result
                   </span>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center flex-wrap gap-2">
                     <span className="text-lg font-extrabold text-[#1C1E20] font-display">
-                      Wagner Grade {assessmentResult.ai_predicted_grade}
+                      {assessmentResult.ai_predicted_grade === 0
+                        ? 'Wagner Grade 0 (Normal / Intact Skin)'
+                        : `Wagner Grade ${assessmentResult.ai_predicted_grade}`}
                     </span>
                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded border ${
                       assessmentResult.ai_predicted_grade === 4 ? 'bg-rose-50 text-rose-800 border-rose-300' :
                       assessmentResult.ai_predicted_grade === 3 ? 'bg-amber-50 text-amber-800 border-amber-300' :
                       assessmentResult.ai_predicted_grade === 2 ? 'bg-[#FDF1DC] text-[#1C1E20] border-[#F7B955]/40' :
+                      assessmentResult.ai_predicted_grade === 0 ? 'bg-teal-50 text-teal-800 border-teal-300' :
                       'bg-emerald-50 text-emerald-800 border-emerald-300'
                     }`}>
                       {assessmentResult.risk_severity}

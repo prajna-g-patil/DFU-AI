@@ -128,7 +128,7 @@ export const DoctorVerificationModal: React.FC<DoctorVerificationModalProps> = (
                   AI Diagnostic Prediction
                 </span>
                 <div className="text-base font-extrabold text-[#202938] flex items-center gap-2 mt-0.5">
-                  <span>Wagner Grade {assessment.ai_predicted_grade}</span>
+                  <span>{assessment.ai_predicted_grade === 0 ? 'Wagner Grade 0 (Normal / Intact Skin)' : `Wagner Grade ${assessment.ai_predicted_grade}`}</span>
                   <span className="text-xs text-[#1C1E20] font-bold">
                     ({Math.round(assessment.ai_confidence_score > 1 ? assessment.ai_confidence_score : assessment.ai_confidence_score * 100)}% Confidence)
                   </span>
@@ -170,8 +170,8 @@ export const DoctorVerificationModal: React.FC<DoctorVerificationModalProps> = (
                   <label className="block text-xs font-bold text-[#202938] mb-1">
                     Select Revised Doctor-Verified Grade:
                   </label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {[1, 2, 3, 4].map((g) => (
+                  <div className="grid grid-cols-5 gap-2">
+                    {[0, 1, 2, 3, 4].map((g) => (
                       <button
                         key={g}
                         type="button"
@@ -182,7 +182,7 @@ export const DoctorVerificationModal: React.FC<DoctorVerificationModalProps> = (
                             : 'bg-white text-[#202938] border-[#E5E7EB] hover:bg-[#F7F8FA]'
                         }`}
                       >
-                        Grade {g}
+                        {g === 0 ? 'Grade 0 (Healthy)' : `Grade ${g}`}
                       </button>
                     ))}
                   </div>

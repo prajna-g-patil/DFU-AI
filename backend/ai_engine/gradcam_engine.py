@@ -103,7 +103,11 @@ def generate_clinical_saliency_heatmap(
     norm_erythema = (erythema - erythema.min()) / (erythema.max() - erythema.min() + 1e-6)
     norm_darkness = (darkness - darkness.min()) / (darkness.max() - darkness.min() + 1e-6)
     
-    if wagner_grade == 4:
+    if wagner_grade == 0:
+        # Healthy intact skin: keep saliency map cool (below pathological activation threshold)
+        raw_map = np.clip((norm_erythema * 0.25) * spatial_gaussian, 0.0, 0.24)
+        return generate_blended_gradcam_image(image_path, raw_map, output_path, alpha=0.38)
+    elif wagner_grade == 4:
         # Gangrene / necrosis: high focus on dark devitalized tissue
         raw_map = (norm_darkness * 0.6 + norm_erythema * 0.4) * spatial_gaussian
     elif wagner_grade == 3:

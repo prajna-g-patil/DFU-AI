@@ -91,7 +91,8 @@ export const AssessmentsList: React.FC<AssessmentsListProps> = ({
               onChange={(e) => setGradeFilter(e.target.value)}
               className="bg-[#FAF7F4] border border-[#E2D9CF] rounded-md px-2.5 py-1.5 font-bold text-[#1C1E20] focus:outline-none focus:border-[#F7B955] w-full sm:w-auto text-xs"
             >
-              <option value="all">All Grades (1–4)</option>
+              <option value="all">All Grades (0–4)</option>
+              <option value="0">Grade 0: Normal / Intact Skin</option>
               <option value="1">Grade 1: Superficial</option>
               <option value="2">Grade 2: Deep / Tendon</option>
               <option value="3">Grade 3: Osteitis / Abscess</option>
@@ -192,9 +193,10 @@ export const AssessmentsList: React.FC<AssessmentsListProps> = ({
                         a.ai_predicted_grade === 4 ? 'bg-rose-50 text-rose-800 border border-rose-300' :
                         a.ai_predicted_grade === 3 ? 'bg-amber-50 text-amber-800 border border-amber-300' :
                         a.ai_predicted_grade === 2 ? 'bg-[#FDF1DC] text-[#1C1E20] border border-[#F7B955]/40' :
+                        a.ai_predicted_grade === 0 ? 'bg-teal-50 text-teal-800 border border-teal-300' :
                         'bg-emerald-50 text-emerald-800 border border-emerald-300'
                       }`}>
-                        Wagner Grade {a.ai_predicted_grade}
+                        {a.ai_predicted_grade === 0 ? 'Grade 0 (Healthy)' : `Wagner Grade ${a.ai_predicted_grade}`}
                       </span>
                     </td>
 

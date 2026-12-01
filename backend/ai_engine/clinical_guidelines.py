@@ -13,7 +13,14 @@ def get_clinical_recommendations(
     """
     recommendations = []
 
-    if wagner_grade == 1:
+    if wagner_grade == 0:
+        recommendations.extend([
+            "No active diabetic foot ulcer detected (Wagner Grade 0 — intact epidermis).",
+            "Daily Foot Inspection: Inspect plantar surface and interdigital spaces daily for erythema, blisters, or callus build-up.",
+            "Preventive Footwear: Wear properly fitted diabetic therapeutic footwear to minimize peak plantar pressure.",
+            "Skin & Glycemic Care: Apply emollient moisturizer (avoiding interdigital spaces) and maintain target HbA1c < 7.0%."
+        ])
+    elif wagner_grade == 1:
         recommendations.extend([
             "Non-surgical debridement: Gently remove hyperkeratotic callus edge to reduce peak plantar pressure points.",
             "Offloading Strategy: Recommend custom-molded insole or therapeutic footwear with 30-50% pressure reduction.",
@@ -59,7 +66,17 @@ def get_clinical_recommendations(
 
 def get_default_treatment_plan(wagner_grade: int) -> Dict[str, Any]:
     """Provide intelligent default treatment plans based on predicted grade."""
-    if wagner_grade == 1:
+    if wagner_grade == 0:
+        return {
+            "offloading": "Preventive diabetic therapeutic cushioned footwear",
+            "dressing": "None required (intact epidermis); daily emollient skin care",
+            "debridement": "None indicated",
+            "antimicrobials": "None required",
+            "vascular_referral": False,
+            "follow_up_days": 30,
+            "additional_notes": "Normal/intact foot examination. Continue daily self-inspection and routine glycemic monitoring."
+        }
+    elif wagner_grade == 1:
         return {
             "offloading": "Therapeutic diabetic footwear with custom accommodative orthosis",
             "dressing": "Hydrocolloid / Polyurethane non-adherent foam dressing",

@@ -19,6 +19,14 @@ export const ConfidenceGauge: React.FC<ConfidenceGaugeProps> = ({
 
   const getGradeInfo = (g: number) => {
     switch (g) {
+      case 0:
+        return {
+          title: 'Grade 0: Normal / Intact Skin (No Active Ulcer)',
+          badge: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+          barColor: 'bg-[#047857]',
+          icon: ShieldCheck,
+          desc: 'Intact healthy foot skin with no detectable open ulceration, slough, or necrotic lesion.'
+        };
       case 1:
         return {
           title: 'Grade 1: Superficial Ulcer',
@@ -65,11 +73,13 @@ export const ConfidenceGauge: React.FC<ConfidenceGaugeProps> = ({
   const currentInfo = getGradeInfo(grade);
   const Icon = currentInfo.icon;
 
+  const hasGrade0 = grade === 0 || (probabilities && (probabilities['Grade 0'] !== undefined || probabilities['Wagner 0'] !== undefined));
   const gradeList = [
-    { key: 'Grade 1', label: 'Wagner 1 (Superficial)', color: 'bg-[#13866A]', textColor: 'text-[#13866A]' },
-    { key: 'Grade 2', label: 'Wagner 2 (Deep Tendon)', color: 'bg-[#D99124]', textColor: 'text-[#D99124]' },
-    { key: 'Grade 3', label: 'Wagner 3 (Osteitis / Abscess)', color: 'bg-[#EA580C]', textColor: 'text-[#EA580C]' },
-    { key: 'Grade 4', label: 'Wagner 4 (Necrosis / Gangrene)', color: 'bg-[#D94848]', textColor: 'text-[#D94848]' },
+    ...(hasGrade0 ? [{ key: 'Grade 0', altKey: 'Wagner 0', label: 'Wagner 0 (Healthy / Intact Skin)', color: 'bg-[#047857]', textColor: 'text-[#047857]' }] : []),
+    { key: 'Grade 1', altKey: 'Wagner 1', label: 'Wagner 1 (Superficial)', color: 'bg-[#13866A]', textColor: 'text-[#13866A]' },
+    { key: 'Grade 2', altKey: 'Wagner 2', label: 'Wagner 2 (Deep Tendon)', color: 'bg-[#D99124]', textColor: 'text-[#D99124]' },
+    { key: 'Grade 3', altKey: 'Wagner 3', label: 'Wagner 3 (Osteitis / Abscess)', color: 'bg-[#EA580C]', textColor: 'text-[#EA580C]' },
+    { key: 'Grade 4', altKey: 'Wagner 4', label: 'Wagner 4 (Necrosis / Gangrene)', color: 'bg-[#D94848]', textColor: 'text-[#D94848]' },
   ];
 
   return (
@@ -141,8 +151,10 @@ export const ConfidenceGauge: React.FC<ConfidenceGaugeProps> = ({
 
         <div className="space-y-1.5">
           {gradeList.map((item) => {
-            const rawProb = probabilities ? (probabilities[item.key] || probabilities[item.key.replace('Wagner ', 'Grade ')] || 0) : 0;
-            const probPct = Math.round(rawProb * 100);
+            const rawProb = probabilities
+              ? (probabilities[item.key] ?? probabilities[item.altKey] ?? 0)
+              : 0;
+            const probPct = Math.round(rawProb > 1 ? rawProb : rawProb * 100);
 
             return (
               <div key={item.key} className="space-y-0.5">
