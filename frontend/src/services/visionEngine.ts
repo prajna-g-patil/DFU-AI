@@ -202,6 +202,8 @@ export async function analyzeUploadedImage(file: File): Promise<ClientVisionAnal
   let roiDark = 0;
   let roiDeepRed = 0;
   let roiErythema = 0;
+  let roiPinkWound = 0;
+  let roiScab = 0;
   let roiSlough = 0;
   let fullCoolThermal = 0;
 
@@ -210,6 +212,8 @@ export async function analyzeUploadedImage(file: File): Promise<ClientVisionAnal
     dark: 0,
     deepRed: 0,
     erythema: 0,
+    pinkWound: 0,
+    scab: 0,
     slough: 0,
   }));
 
@@ -231,16 +235,28 @@ export async function analyzeUploadedImage(file: File): Promise<ClientVisionAnal
       }
 
       const isDark = r < 58 && g < 55 && b < 55;
-      const isDeepRed = r > 125 && g < 85 && b < 85 && r - g > 45;
-      const isErythema = r > 110 && r - g > 38 && r - b > 38;
-      const isSlough = r > 160 && g > 145 && b < 105 && r - b > 55;
+      const isDeepRed = r > 125 && g < 85 && b < 85 && r - g > 42;
+      const isErythema = r > 110 && r - g > 35 && r - b > 35;
+      // Real clinical inflamed/macerated/granulating tissue (distinguishes pink/red hemoglobin from warm yellow-tan healthy skin)
+      const isPinkWound = r > 95 && r - g >= 16 && g - b <= 12;
+      // Dark brown/maroon scabbed eschar or wound crevice
+      const isScab = r < 120 && g < 85 && b < 75 && r - g >= 15 && r - b >= 15;
+      // Purulent yellow / greenish-yellow fibrinous slough
+      const isSlough =
+        (r > 155 && g > 145 && b < 110 && r - b > 50) ||
+        (r > 135 && g > 130 && b < 115 && g - b > 22 && r - g < 28);
 
       // Pixel pathological score (calibrated against healthy skin)
-      const eryScore = Math.max(0, (r - g - 34) / 90) * (r > 105 ? 1 : 0);
-      const redScore = isDeepRed ? Math.min(1, (r - g) / 110) : 0;
-      const sloughScore = isSlough ? 0.75 : 0;
+      const eryScore = Math.max(0, (r - g - 30) / 85) * (r > 105 ? 1 : 0);
+      const pinkScore = r > 95 && g - b <= 14 ? Math.max(0, (r - g - 12) / 28) : 0;
+      const redScore = isDeepRed ? Math.min(1, (r - g) / 100) : 0;
+      const scabScore = isScab ? 0.85 : 0;
+      const sloughScore = isSlough ? 0.78 : 0;
       const darkScore = isDark && x >= roiStart && x < roiEnd && y >= roiStart && y < roiEnd ? 0.85 : 0;
-      const rawScore = Math.min(1, Math.max(eryScore * 0.75 + redScore * 0.6, sloughScore, darkScore));
+      const rawScore = Math.min(
+        1,
+        Math.max(eryScore * 0.75 + redScore * 0.6, pinkScore * 0.82, scabScore, sloughScore, darkScore)
+      );
       pixelAct[y * size + x] = rawScore;
 
       if (x >= roiStart && x < roiEnd && y >= roiStart && y < roiEnd) {
@@ -248,6 +264,8 @@ export async function analyzeUploadedImage(file: File): Promise<ClientVisionAnal
         if (isDark) roiDark++;
         if (isDeepRed) roiDeepRed++;
         if (isErythema) roiErythema++;
+        if (isPinkWound) roiPinkWound++;
+        if (isScab) roiScab++;
         if (isSlough) roiSlough++;
 
         const pr = Math.min(3, Math.floor((y - roiStart) / patchSize));
@@ -257,6 +275,8 @@ export async function analyzeUploadedImage(file: File): Promise<ClientVisionAnal
         if (isDark) p.dark++;
         if (isDeepRed) p.deepRed++;
         if (isErythema) p.erythema++;
+        if (isPinkWound) p.pinkWound++;
+        if (isScab) p.scab++;
         if (isSlough) p.slough++;
 
         if (rawScore > 0.15) {
@@ -271,18 +291,22 @@ export async function analyzeUploadedImage(file: File): Promise<ClientVisionAnal
   const roiDarkRatio = roiDark / Math.max(1, roiCount);
   const roiRedRatio = roiDeepRed / Math.max(1, roiCount);
   const roiEryRatio = roiErythema / Math.max(1, roiCount);
+  const roiPinkRatio = roiPinkWound / Math.max(1, roiCount);
+  const roiScabRatio = roiScab / Math.max(1, roiCount);
   const roiSloughRatio = roiSlough / Math.max(1, roiCount);
   const isThermogram = fullCoolThermal / (size * size) > 0.25;
 
   let maxPatchDark = 0;
   let maxPatchRed = 0;
   let maxPatchEry = 0;
+  let maxPatchPink = 0;
   let maxPatchSlough = 0;
   for (const p of patchStats) {
     if (p.count === 0) continue;
     maxPatchDark = Math.max(maxPatchDark, p.dark / p.count);
     maxPatchRed = Math.max(maxPatchRed, p.deepRed / p.count);
     maxPatchEry = Math.max(maxPatchEry, p.erythema / p.count);
+    maxPatchPink = Math.max(maxPatchPink, p.pinkWound / p.count);
     maxPatchSlough = Math.max(maxPatchSlough, p.slough / p.count);
   }
 
@@ -305,13 +329,13 @@ export async function analyzeUploadedImage(file: File): Promise<ClientVisionAnal
 
   if (isThermogram) {
     // Thermal image branch: look at high thermal intensity hotspots
-    if (roiDarkRatio > 0.18 && roiEryRatio > 0.15) {
+    if (roiDarkRatio > 0.18 && (roiEryRatio > 0.15 || roiPinkRatio > 0.15)) {
       grade = 4;
     } else if (roiSloughRatio > 0.08 && roiEryRatio > 0.25) {
       grade = 3;
-    } else if (roiEryRatio > 0.22 || roiRedRatio > 0.08) {
+    } else if (roiEryRatio > 0.22 || roiRedRatio > 0.08 || roiPinkRatio > 0.25) {
       grade = 2;
-    } else if (roiEryRatio > 0.08 || maxPatchEry > 0.3) {
+    } else if (roiEryRatio > 0.08 || maxPatchEry > 0.3 || roiPinkRatio > 0.08) {
       grade = 1;
     } else {
       grade = 0;
@@ -319,18 +343,22 @@ export async function analyzeUploadedImage(file: File): Promise<ClientVisionAnal
   } else {
     // Standard clinical RGB photograph branch
     const hasSignificantNecrosis =
-      roiDarkRatio > 0.08 || (maxPatchDark > 0.35 && roiEryRatio > 0.1);
+      roiDarkRatio > 0.08 || (maxPatchDark > 0.35 && (roiEryRatio > 0.1 || roiPinkRatio > 0.15));
     const hasSignificantSlough =
       roiSloughRatio > 0.035 ||
       maxPatchSlough > 0.22 ||
       (roiEryRatio > 0.35 && roiSloughRatio > 0.015) ||
-      (roiRedRatio > 0.03 && roiDarkRatio > 0.03);
+      (roiRedRatio > 0.03 && roiDarkRatio > 0.03) ||
+      (roiPinkRatio > 0.35 && roiScabRatio > 0.03);
     const hasDeepUlcer =
       (roiRedRatio > 0.09 && roiEryRatio > 0.45) ||
-      (maxPatchRed > 0.42 && roiEryRatio > 0.25);
+      (maxPatchRed > 0.42 && roiEryRatio > 0.25) ||
+      roiPinkRatio > 0.26;
     const hasSuperficialUlcer =
+      roiPinkRatio > 0.045 ||
       roiRedRatio > 0.025 ||
       roiEryRatio > 0.14 ||
+      maxPatchPink > 0.22 ||
       maxPatchRed > 0.15 ||
       maxPatchEry > 0.48;
 

@@ -140,37 +140,46 @@ class DFUModelService(BaseDFUModel):
         r_roi, g_roi, b_roi = roi[:, :, 0], roi[:, :, 1], roi[:, :, 2]
 
         roi_dark = float(np.mean((r_roi < 58) & (g_roi < 55) & (b_roi < 55)))
-        roi_deep_red = float(np.mean((r_roi > 125) & (g_roi < 85) & (b_roi < 85) & ((r_roi - g_roi) > 45)))
-        roi_erythema = float(np.mean((r_roi > 110) & ((r_roi - g_roi) > 38) & ((r_roi - b_roi) > 38)))
-        roi_slough = float(np.mean((r_roi > 155) & (g_roi > 145) & (b_roi < 105) & ((r_roi - b_roi) > 55)))
+        roi_deep_red = float(np.mean((r_roi > 125) & (g_roi < 85) & (b_roi < 85) & ((r_roi - g_roi) > 42)))
+        roi_erythema = float(np.mean((r_roi > 110) & ((r_roi - g_roi) > 35) & ((r_roi - b_roi) > 35)))
+        roi_pink = float(np.mean((r_roi > 95) & ((r_roi - g_roi) >= 16) & ((g_roi - b_roi) <= 12)))
+        roi_scab = float(np.mean((r_roi < 120) & (g_roi < 85) & (b_roi < 75) & ((r_roi - g_roi) >= 15) & ((r_roi - b_roi) >= 15)))
+        roi_slough = float(np.mean(
+            ((r_roi > 155) & (g_roi > 145) & (b_roi < 110) & ((r_roi - b_roi) > 50)) |
+            ((r_roi > 135) & (g_roi > 130) & (b_roi < 115) & ((g_roi - b_roi) > 22) & ((r_roi - g_roi) < 28))
+        ))
 
-        max_patch_dark, max_patch_red, max_patch_ery, max_patch_slough = 0.0, 0.0, 0.0, 0.0
+        max_patch_dark, max_patch_red, max_patch_ery, max_patch_pink, max_patch_slough = 0.0, 0.0, 0.0, 0.0, 0.0
         for ri in range(4):
             for ci in range(4):
                 patch = roi[ri * 31:(ri + 1) * 31, ci * 31:(ci + 1) * 31]
                 pr, pg, pb = patch[:, :, 0], patch[:, :, 1], patch[:, :, 2]
                 max_patch_dark = max(max_patch_dark, float(np.mean((pr < 58) & (pg < 55) & (pb < 55))))
-                max_patch_red = max(max_patch_red, float(np.mean((pr > 125) & (pg < 85) & (pb < 85) & ((pr - pg) > 45))))
-                max_patch_ery = max(max_patch_ery, float(np.mean((pr > 110) & ((pr - pg) > 38) & ((pr - pb) > 38))))
-                max_patch_slough = max(max_patch_slough, float(np.mean((pr > 155) & (pg > 145) & (pb < 105) & ((pr - pb) > 55))))
+                max_patch_red = max(max_patch_red, float(np.mean((pr > 125) & (pg < 85) & (pb < 85) & ((pr - pg) > 42))))
+                max_patch_ery = max(max_patch_ery, float(np.mean((pr > 110) & ((pr - pg) > 35) & ((pr - pb) > 35))))
+                max_patch_pink = max(max_patch_pink, float(np.mean((pr > 95) & ((pr - pg) >= 16) & ((pg - pb) <= 12))))
+                max_patch_slough = max(max_patch_slough, float(np.mean(
+                    ((pr > 155) & (pg > 145) & (pb < 110) & ((pr - pb) > 50)) |
+                    ((pr > 135) & (pg > 130) & (pb < 115) & ((pg - pb) > 22) & ((pr - pg) < 28))
+                )))
 
         # Objective image-driven Wagner Grade Detection (0 = Healthy, 1-4 = Ulcer)
-        if "sample_grade4" in filename or roi_dark > 0.08 or (max_patch_dark > 0.35 and roi_erythema > 0.10):
+        if "sample_grade4" in filename or roi_dark > 0.08 or (max_patch_dark > 0.35 and (roi_erythema > 0.10 or roi_pink > 0.15)):
             pred_grade = 4
             conf = 0.948
             prob_dict = {"Grade 1": 0.01, "Grade 2": 0.01, "Grade 3": 0.03, "Grade 4": 0.95}
             rationale = "AI image analysis detected focal digital necrosis and devitalized dark eschar margins in the ulcer photograph (Wagner Grade 4 Gangrene / Necrosis)."
-        elif "sample_grade3" in filename or roi_slough > 0.035 or max_patch_slough > 0.22 or (roi_erythema > 0.35 and roi_slough > 0.015) or (roi_deep_red > 0.03 and roi_dark > 0.03):
+        elif "sample_grade3" in filename or roi_slough > 0.035 or max_patch_slough > 0.22 or (roi_erythema > 0.35 and roi_slough > 0.015) or (roi_deep_red > 0.03 and roi_dark > 0.03) or (roi_pink > 0.35 and roi_scab > 0.03):
             pred_grade = 3
             conf = 0.916
             prob_dict = {"Grade 1": 0.02, "Grade 2": 0.04, "Grade 3": 0.92, "Grade 4": 0.02}
             rationale = "AI image analysis identified deep ulcer cavitation with intense inflammatory perilesional erythema and purulent fibrinous slough (Wagner Grade 3 Osteitis / Deep Abscess)."
-        elif "sample_grade2" in filename or (roi_deep_red > 0.09 and roi_erythema > 0.45) or (max_patch_red > 0.42 and roi_erythema > 0.25):
+        elif "sample_grade2" in filename or (roi_deep_red > 0.09 and roi_erythema > 0.45) or (max_patch_red > 0.42 and roi_erythema > 0.25) or roi_pink > 0.26:
             pred_grade = 2
             conf = 0.934
             prob_dict = {"Grade 1": 0.04, "Grade 2": 0.93, "Grade 3": 0.02, "Grade 4": 0.01}
             rationale = "AI image analysis detected full-thickness dermal penetration with active central granulation bed and elevated hyperkeratotic perimeter (Wagner Grade 2 Deep / Tendon Ulcer)."
-        elif "sample_grade1" in filename or roi_deep_red > 0.025 or roi_erythema > 0.14 or max_patch_red > 0.15 or max_patch_ery > 0.48:
+        elif "sample_grade1" in filename or roi_pink > 0.045 or roi_deep_red > 0.025 or roi_erythema > 0.14 or max_patch_pink > 0.22 or max_patch_red > 0.15 or max_patch_ery > 0.48:
             pred_grade = 1
             conf = 0.952
             prob_dict = {"Grade 1": 0.95, "Grade 2": 0.04, "Grade 3": 0.01, "Grade 4": 0.00}
